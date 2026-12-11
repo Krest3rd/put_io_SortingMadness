@@ -1,0 +1,650 @@
+{
+  "info": {
+    "_postman_id": "604fded8-922a-4646-a12c-2efdb0c8ebcd",
+    "name": "put_io_SortingMaddness",
+    "description": "### Welcome to Postman! This is your first collection. \n\nCollections are your starting point for building and testing APIs. You can use this one to:\n\n• Group related requests\n• Test your API in real-world scenarios\n• Document and share your requests\n\nUpdate the name and overview whenever you’re ready to make it yours.\n\n[Learn more about Postman Collections.](https://learning.postman.com/docs/collections/collections-overview/)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60840707",
+    "_collection_link": "https://go.postman.co/collection/60840707-604fded8-922a-4646-a12c-2efdb0c8ebcd?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Sort scalar",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"algorithmName\": \"bubble\",\n    \"data\": [\n        64,\n        34,\n        25,\n        12,\n        22,\n        11,\n        90\n    ],\n    \"options\": {\n        \"order\": \"ASC\",\n        \"maxIterations\": 100,\n        \"property\": \"score\"\n    }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/sort",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "sort"
+          ]
+        },
+        "description": "Example of a request sorting scalar values (numbers, strings, bool (if you want to for some reason)). If max iterations is not provided execution will continiue untill Javas' Integer.MAX_VALUE"
+      },
+      "response": [
+        {
+          "name": "OK",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"algorithmName\": \"bubble\",\n    \"data\": [\n        64,\n        34,\n        25,\n        12,\n        22,\n        11,\n        90\n    ],\n    \"options\": {\n        \"order\": \"ASC\",\n        \"maxIterations\": 100\n    }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/sort",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "sort"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            },
+            {
+              "key": "Date",
+              "value": "Fri, 11 Dec 2026 21:51:48 GMT"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=60"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"results\": [\n    {\n      \"algorithm\": \"bubble\",\n      \"sorted_data\": [\n        11,\n        12,\n        22,\n        25,\n        34,\n        64,\n        90\n      ],\n      \"execution_time_ms\": 0.030767,\n      \"iterations_used\": 21,\n      \"limit_reached\": false\n    }\n  ]\n}"
+        },
+        {
+          "name": "Specified property",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"algorithmName\": \"bubble\",\n    \"data\": [\n        64,\n        34,\n        25,\n        12,\n        22,\n        11,\n        90\n    ],\n    \"options\": {\n        \"order\": \"ASC\",\n        \"maxIterations\": 100,\n        \"property\": \"score\"\n    }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/sort",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "sort"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            },
+            {
+              "key": "Date",
+              "value": "Fri, 11 Dec 2026 21:52:21 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "close"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"error\": \"When 'property' is specified, data elements must be JSON objects/maps.\",\n  \"status\": 400\n}"
+        },
+        {
+          "name": "OK (only minimum)",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"algorithmName\": \"bubble\",\n    \"data\": [\n        64,\n        34,\n        25,\n        12,\n        22,\n        11,\n        90\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/sort",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "sort"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            },
+            {
+              "key": "Date",
+              "value": "Fri, 11 Dec 2026 21:53:10 GMT"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=60"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"results\": [\n    {\n      \"algorithm\": \"bubble\",\n      \"sorted_data\": [\n        11,\n        12,\n        22,\n        25,\n        34,\n        64,\n        90\n      ],\n      \"execution_time_ms\": 0.028412,\n      \"iterations_used\": 21,\n      \"limit_reached\": false\n    }\n  ]\n}"
+        },
+        {
+          "name": "OK (limit reached)",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"algorithmName\": \"bubble\",\n    \"data\": [\n        64,\n        34,\n        25,\n        12,\n        22,\n        11,\n        90\n    ],\n    \"options\": {\n        \"order\": \"ASC\",\n        \"maxIterations\": 3\n    }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/sort",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "sort"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            },
+            {
+              "key": "Date",
+              "value": "Fri, 11 Dec 2026 21:53:25 GMT"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=60"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"results\": [\n    {\n      \"algorithm\": \"bubble\",\n      \"sorted_data\": [\n        34,\n        25,\n        12,\n        64,\n        22,\n        11,\n        90\n      ],\n      \"execution_time_ms\": 0.011236,\n      \"iterations_used\": 3,\n      \"limit_reached\": true\n    }\n  ]\n}"
+        },
+        {
+          "name": "Non positive iteration count",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"algorithmName\": \"bubble\",\n    \"data\": [\n        64,\n        34,\n        25,\n        12,\n        22,\n        11,\n        90\n    ],\n    \"options\": {\n        \"order\": \"ASC\",\n        \"maxIterations\": -1\n    }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/sort",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "sort"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            },
+            {
+              "key": "Date",
+              "value": "Fri, 11 Dec 2026 21:53:40 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "close"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"error\": \"maxIterations must be greater than 0.\",\n  \"status\": 400\n}"
+        }
+      ]
+    },
+    {
+      "name": "Sort by attribute",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"algorithmName\": \"bubble\",\n  \"data\": [\n    { \"name\": \"Alice\", \"score\": 42 },\n    { \"name\": \"Bob\", \"score\": 15 },\n    { \"name\": \"Charlie\", \"score\": 88 },\n    { \"name\": \"Dylan\", \"score\": 25 }\n  ],\n  \"options\": {\n    \"property\": \"score\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/sort",
+          "host": [
+            "{{BASE_URL}}"
+          ],
+          "path": [
+            "sort"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "OK",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"algorithmName\": \"bubble\",\n  \"data\": [\n    { \"name\": \"Alice\", \"score\": 42 },\n    { \"name\": \"Bob\", \"score\": 15 },\n    { \"name\": \"Charlie\", \"score\": 88 }\n  ],\n  \"options\": {\n    \"property\": \"score\",\n    \"order\": \"DESC\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/sort",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "sort"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            },
+            {
+              "key": "Date",
+              "value": "Fri, 11 Dec 2026 21:44:39 GMT"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=60"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"results\": [\n    {\n      \"algorithm\": \"bubble\",\n      \"sorted_data\": [\n        {\n          \"name\": \"Charlie\",\n          \"score\": 88\n        },\n        {\n          \"name\": \"Alice\",\n          \"score\": 42\n        },\n        {\n          \"name\": \"Bob\",\n          \"score\": 15\n        }\n      ],\n      \"execution_time_ms\": 0.014377,\n      \"iterations_used\": 3,\n      \"limit_reached\": false\n    }\n  ]\n}"
+        },
+        {
+          "name": "Missing property",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"algorithmName\": \"bubble\",\n  \"data\": [\n    { \"name\": \"Alice\", \"score\": 42 },\n    { \"name\": \"Bob\", \"score\": 15 },\n    { \"name\": \"Charlie\", \"score\": 88 }\n  ],\n  \"options\": {\n    \"property\": \"surname\",\n    \"order\": \"DESC\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/sort",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "sort"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            },
+            {
+              "key": "Date",
+              "value": "Fri, 11 Dec 2026 21:45:39 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "close"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"error\": \"Missing property 'surname' in one of the elements.\",\n  \"status\": 400\n}"
+        },
+        {
+          "name": "Non positive iteration count",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"algorithmName\": \"bubble\",\n  \"data\": [\n    { \"name\": \"Alice\", \"score\": 42 },\n    { \"name\": \"Bob\", \"score\": 15 },\n    { \"name\": \"Charlie\", \"score\": 88 }\n  ],\n  \"options\": {\n    \"property\": \"name\",\n    \"order\": \"DESC\",\n    \"maxIterations\": -1\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/sort",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "sort"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            },
+            {
+              "key": "Date",
+              "value": "Fri, 11 Dec 2026 21:46:18 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "close"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"error\": \"maxIterations must be greater than 0.\",\n  \"status\": 400\n}"
+        },
+        {
+          "name": "OK (limit reached)",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"algorithmName\": \"bubble\",\n  \"data\": [\n    { \"name\": \"Alice\", \"score\": 42 },\n    { \"name\": \"Bob\", \"score\": 15 },\n    { \"name\": \"Charlie\", \"score\": 88 },\n    { \"name\": \"Dylan\", \"score\": 25}\n  ],\n  \"options\": {\n    \"property\": \"score\",\n    \"order\": \"DESC\",\n    \"maxIterations\": 3\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/sort",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "sort"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            },
+            {
+              "key": "Date",
+              "value": "Fri, 11 Dec 2026 21:48:43 GMT"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=60"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"results\": [\n    {\n      \"algorithm\": \"bubble\",\n      \"sorted_data\": [\n        {\n          \"name\": \"Alice\",\n          \"score\": 42\n        },\n        {\n          \"name\": \"Charlie\",\n          \"score\": 88\n        },\n        {\n          \"name\": \"Dylan\",\n          \"score\": 25\n        },\n        {\n          \"name\": \"Bob\",\n          \"score\": 15\n        }\n      ],\n      \"execution_time_ms\": 0.010771,\n      \"iterations_used\": 3,\n      \"limit_reached\": true\n    }\n  ]\n}"
+        },
+        {
+          "name": "OK (only minimum)",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"algorithmName\": \"bubble\",\n  \"data\": [\n    { \"name\": \"Alice\", \"score\": 42 },\n    { \"name\": \"Bob\", \"score\": 15 },\n    { \"name\": \"Charlie\", \"score\": 88 },\n    { \"name\": \"Dylan\", \"score\": 25 }\n  ],\n  \"options\": {\n    \"property\": \"score\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/sort",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "sort"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            },
+            {
+              "key": "Date",
+              "value": "Fri, 11 Dec 2026 21:49:53 GMT"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=60"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"results\": [\n    {\n      \"algorithm\": \"bubble\",\n      \"sorted_data\": [\n        {\n          \"name\": \"Bob\",\n          \"score\": 15\n        },\n        {\n          \"name\": \"Dylan\",\n          \"score\": 25\n        },\n        {\n          \"name\": \"Alice\",\n          \"score\": 42\n        },\n        {\n          \"name\": \"Charlie\",\n          \"score\": 88\n        }\n      ],\n      \"execution_time_ms\": 0.035747,\n      \"iterations_used\": 6,\n      \"limit_reached\": false\n    }\n  ]\n}"
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "BASE_URL",
+      "value": ""
+    }
+  ]
+}
