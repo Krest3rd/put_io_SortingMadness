@@ -7,10 +7,17 @@ import java.util.Map;
 import pl.put.poznan.sorter.dto.SortConfig;
 import pl.put.poznan.sorter.dto.SortExecutionResult;
 
+/**
+ * Wspólny interfejs algorytmów sortujących (wzorzec Strategia).
+ * Każdy algorytm to osobna klasa implementująca {@link #getName()} i {@link #sort(List, SortConfig)}.
+ * Pozostałe metody to gotowe funkcje pomocnicze do wykorzystania w algorytmach.
+ */
 public interface SortStrategy {
 
     /**
      * Unikalny identyfikator strategii używany w API, np. "bubble", "quick", "merge".
+     *
+     * @return nazwa algorytmu
      */
     String getName();
 
@@ -26,9 +33,9 @@ public interface SortStrategy {
 
     /**
      * Tworzy kopię listy (w Javie listy są przekazywane jako wskaźniki więc nie wykonanie tej funkcji powoduje zmianę parametru)
-     * 
-     * @param items
-     * @return
+     *
+     * @param items lista do skopiowania, może być null
+     * @return nowa lista z tymi samymi elementami, dla null pusta lista
      */
     default List<Object> copyItems(List<Object> items) {
         return (items != null) ? new ArrayList<>(items) : new ArrayList<>();
@@ -36,14 +43,22 @@ public interface SortStrategy {
 
     /**
      * Sprawdź czy config jest jeśli nie stwórz nowy domyślny
-     * 
-     * @param config
-     * @return
+     *
+     * @param config konfiguracja z zapytania, może być null
+     * @return przekazana konfiguracja albo domyślna (rosnąco, bez własności i bez limitu iteracji)
      */
     default SortConfig resolveConfig(SortConfig config) {
         return (config != null) ? config : new SortConfig(null, null, null);
     }
 
+    /**
+     * Zwraca wartość, po której porównywany jest element.
+     *
+     * @param element  element sortowanej listy
+     * @param property nazwa własności obiektu, null lub pusta dla wartości prostych
+     * @return wartość własności, a gdy jej nie podano - sam element
+     * @throws IllegalArgumentException gdy podano własność, a element nie jest obiektem
+     */
     default Object extractValue(Object element, String property) {
         if (element == null || property == null || property.trim().isEmpty()) {
             return element;
@@ -55,6 +70,16 @@ public interface SortStrategy {
                 "Cannot extract property '" + property + "' from element of type " + element.getClass().getName());
     }
 
+    /**
+     * Porównuje dwie wartości z uwzględnieniem kierunku sortowania.
+     * Liczby porównywane są według wartości, teksty leksykograficznie,
+     * a wartości różnych typów po zamianie na tekst. Null jest większy od każdej innej wartości.
+     *
+     * @param a     pierwsza wartość
+     * @param b     druga wartość
+     * @param order kierunek sortowania
+     * @return liczba ujemna gdy a ma być przed b, dodatnia gdy po b, 0 gdy są równe
+     */
     @SuppressWarnings("unchecked")
     default int compareValues(Object a, Object b, SortConfig.SortOrder order) {
         int cmp;
@@ -77,6 +102,14 @@ public interface SortStrategy {
         return (order == SortConfig.SortOrder.DESC) ? -cmp : cmp;
     }
 
+    /**
+     * Sprawdza, czy dwie wartości stoją w złej kolejności.
+     *
+     * @param a     wartość stojąca wcześniej
+     * @param b     wartość stojąca później
+     * @param order kierunek sortowania
+     * @return true gdy wartości trzeba zamienić miejscami, dla równych false
+     */
     default boolean shouldSwap(Object a, Object b, SortConfig.SortOrder order) {
         return compareValues(a, b, order) > 0;
     }
