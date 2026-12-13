@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import pl.put.poznan.sorter.dto.SortConfig;
 import pl.put.poznan.sorter.dto.SortRequest;
+import pl.put.poznan.sorter.exception.InvalidSortRequestException;
 import pl.put.poznan.sorter.strategy.factory.SortFactory;
 
 @Service
@@ -20,33 +21,27 @@ public class SortValidationService {
 
     public void validate(SortRequest request) {
         if (request == null) {
-            throw new IllegalArgumentException("Sort request must not be null.");
+            throw new InvalidSortRequestException("Sort request must not be null.");
         }
 
         List<Object> data = request.getData();
         if (data == null || data.isEmpty()) {
-            throw new IllegalArgumentException("Data list must not be null or empty.");
+            throw new InvalidSortRequestException("Data list must not be null or empty.");
         }
 
         validateAlgorithm(request.getAlgorithmName());
 
         SortConfig options = request.getOptions();
         if (options != null) {
-            validateMaxIterations(options.getMaxIterations());
             validateDataConsistency(data, options.getProperty());
         }
     }
 
-    private void validateMaxIterations(Integer maxIterations) {
-        if (maxIterations != null && maxIterations <= 0) {
-            throw new IllegalArgumentException("maxIterations must be greater than 0.");
-        }
-    }
-
     private void validateAlgorithm(String algorithm) {
-        if (algorithm == null || algorithm.isBlank()) {
-            return;
+        if ("auto".equalsIgnoreCase(algorithm)) {
+            throw new UnsupportedOperationException("Not implemented yet. algorithmName: auto");
         }
+
         if ("all".equalsIgnoreCase(algorithm) || "auto".equalsIgnoreCase(algorithm)) {
             return;
         }
@@ -57,7 +52,7 @@ public class SortValidationService {
     private void validateDataConsistency(List<Object> data, String property) {
         Object first = data.get(0);
         if (first == null) {
-            throw new IllegalArgumentException("Data elements must not be null.");
+            throw new InvalidSortRequestException("Data elements must not be null.");
         }
 
         if (property != null && !property.isBlank()) {
@@ -65,26 +60,26 @@ public class SortValidationService {
 
             for (Object item : data) {
                 if (!(item instanceof Map)) {
-                    throw new IllegalArgumentException(
+                    throw new InvalidSortRequestException(
                             "When 'property' is specified, data elements must be JSON objects/maps.");
                 }
 
                 Map<?, ?> map = (Map<?, ?>) item;
                 if (!map.containsKey(property)) {
-                    throw new IllegalArgumentException(
+                    throw new InvalidSortRequestException(
                             "Missing property '" + property + "' in one of the elements.");
                 }
 
                 Object value = map.get(property);
                 if (!isScalar(value)) {
-                    throw new IllegalArgumentException(
+                    throw new InvalidSortRequestException(
                             "Property '" + property + "' must have a scalar value (String, Number, or Boolean).");
                 }
 
                 if (expectedPropertyType == null) {
                     expectedPropertyType = value.getClass();
                 } else if (!areCompatibleTypes(expectedPropertyType, value.getClass())) {
-                    throw new IllegalArgumentException(
+                    throw new InvalidSortRequestException(
                             "Inconsistent types for property '" + property + "': expected "
                                     + expectedPropertyType.getSimpleName() + ", got "
                                     + value.getClass().getSimpleName());
@@ -95,12 +90,12 @@ public class SortValidationService {
 
         Class<?> expectedType = first.getClass();
         if (!isScalar(first)) {
-            throw new IllegalArgumentException("Data elements must be scalar values when 'property' is not specified.");
+            throw new InvalidSortRequestException("Data elements must be scalar values when 'property' is not specified.");
         }
 
         for (Object item : data) {
             if (item == null || !areCompatibleTypes(expectedType, item.getClass())) {
-                throw new IllegalArgumentException(
+                throw new InvalidSortRequestException(
                         "Inconsistent element types in data: expected " + expectedType.getSimpleName());
             }
         }

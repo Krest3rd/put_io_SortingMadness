@@ -35,4 +35,4 @@ mvn spring-boot:run -Dspring-boot.run.arguments="--server.port=8081"
 ```
 
 
-See [the Postman collection](postman/sorter-api.postman_collection.json) for example `POST /sort` requests and responses (requires [Postman](https://learning.postman.com/docs/getting-started/installation/install-app)).
+See [the Postman collection](docs/postman/put_io_SortingMaddness.postman_collection.json) for example `POST /sort` requests and responses (requires [Postman](https://learning.postman.com/docs/getting-started/installation/install-app)).

@@ -8,6 +8,8 @@ import java.util.Locale;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+
+import pl.put.poznan.sorter.exception.InvalidSortRequestException;
 import pl.put.poznan.sorter.strategy.SortStrategy;
 
 @Component
@@ -30,12 +32,12 @@ public class SortFactory {
 
     public SortStrategy getStrategy(String algorithmName) {
         if (algorithmName == null || algorithmName.trim().isEmpty()) {
-            throw new IllegalArgumentException("Algorithm name must not be blank");
+            throw new InvalidSortRequestException("Algorithm name must not be blank");
         }
         String key = normalize(algorithmName);
         SortStrategy strategy = strategiesByName.get(key);
         if (strategy == null) {
-            throw new IllegalArgumentException("Unsupported sorting algorithm: " + algorithmName);
+            throw new InvalidSortRequestException("Unsupported sorting algorithm: " + algorithmName);
         }
         return strategy;
     }
