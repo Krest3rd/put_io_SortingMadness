@@ -6,14 +6,31 @@ import pl.put.poznan.sorter.dto.SortConfig;
 import pl.put.poznan.sorter.dto.SortExecutionResult;
 import pl.put.poznan.sorter.strategy.SortStrategy;
 
+/**
+ * Sortowanie bąbelkowe. Porównuje sąsiednie elementy i zamienia je, gdy są w złej kolejności.
+ * Kończy się wcześniej, jeśli w całym przejściu nie było żadnej zamiany.
+ */
 @Component
 public class BubbleSortStrategy implements SortStrategy {
 
+    /**
+     * Nazwa algorytmu używana w API.
+     *
+     * @return "bubble"
+     */
     @Override
     public String getName() {
         return "bubble";
     }
 
+    /**
+     * Sortuje kopię listy, oryginał pozostaje bez zmian.
+     * Jedna iteracja to jedno porównanie dwóch sąsiednich elementów.
+     *
+     * @param items  lista elementów do posortowania
+     * @param config kierunek, własność obiektu i limit iteracji, może być null
+     * @return posortowana lista, a po przekroczeniu limitu lista posortowana częściowo
+     */
     @Override
     public SortExecutionResult sort(List<Object> items, SortConfig config) {
         List<Object> list = copyItems(items);
