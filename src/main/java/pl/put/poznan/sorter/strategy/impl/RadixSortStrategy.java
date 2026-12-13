@@ -1,19 +1,42 @@
 package pl.put.poznan.sorter.strategy.impl;
 
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 import org.springframework.stereotype.Component;
 import pl.put.poznan.sorter.dto.SortConfig;
 import pl.put.poznan.sorter.dto.SortExecutionResult;
-import pl.put.poznan.sorter.strategy.SortStrategy;
+import pl.put.poznan.sorter.exception.InvalidSortRequestException;
+import pl.put.poznan.sorter.strategy.ConditionalSortStrategy;
 
 @Component
-public class RadixSortStrategy implements SortStrategy {
+public class RadixSortStrategy implements ConditionalSortStrategy {
 
     @Override
     public String getName() {
         return "radix";
+    }
+
+    /**
+     * Sprawdza, czy dane wejściowe nadają się do Radix Sorta (tylko liczby całkowite).
+     * Przydatne w trybie "all", aby pominąć radix zamiast zwracać 400 dla tekstów lub ułamków.
+     */
+    @Override
+    public boolean canSort(List<Object> items, SortConfig config) {
+        String property = config.getProperty();
+        if (items == null || items.isEmpty()) {
+            return true;
+        }
+        for (Object item : items) {
+            Object raw = extractValue(item, property);
+            if (!isSupportedInteger(raw)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     @Override
@@ -25,17 +48,23 @@ public class RadixSortStrategy implements SortStrategy {
         boolean limitReached = false;
 
         if (list.size() <= 1) {
+            // Nawet dla 1 elementu walidujemy typ, żeby nie przepuścić np. [1.5]
+            if (list.size() == 1) {
+                toLongKey(extractValue(list.get(0), effectiveConfig.getProperty()));
+            }
             return new SortExecutionResult(list, iterations, limitReached);
         }
 
         String property = effectiveConfig.getProperty();
-
         List<Object> negatives = new ArrayList<>();
         List<Object> nonNegatives = new ArrayList<>();
+        List<Object> remainingUnprocessed = new ArrayList<>();
 
-        for (Object element : list) {
+        for (int idx = 0; idx < list.size(); idx++) {
+            Object element = list.get(idx);
             if (effectiveConfig.hasIterationLimit() && iterations >= effectiveConfig.getMaxIterations()) {
                 limitReached = true;
+                remainingUnprocessed.addAll(list.subList(idx, list.size()));
                 break;
             }
             iterations++;
@@ -64,8 +93,6 @@ public class RadixSortStrategy implements SortStrategy {
 
         List<Object> merged = new ArrayList<>(list.size());
         if (!limitReached) {
-            // Dla liczb ujemnych np. -100 < -5, ale w wartościach bezwzględnych 100 > 5,
-            // więc po sortowaniu po |wartości| rosnąco należy je odwrócić.
             Collections.reverse(negatives);
             merged.addAll(negatives);
             merged.addAll(nonNegatives);
@@ -74,9 +101,10 @@ public class RadixSortStrategy implements SortStrategy {
                 Collections.reverse(merged);
             }
         } else {
-            // W razie przerwania z powodu limitu iteracji zachowujemy bieżący stan
+            // Doklejamy wszystko, co zostało przetworzone oraz nieprzetworzoną resztę
             merged.addAll(negatives);
             merged.addAll(nonNegatives);
+            merged.addAll(remainingUnprocessed);
         }
 
         return new SortExecutionResult(merged, iterations, limitReached);
@@ -86,8 +114,7 @@ public class RadixSortStrategy implements SortStrategy {
             List<Object> bucketItems,
             String property,
             SortConfig config,
-            long currentIterations)
-    {
+            long currentIterations) {
 
         List<Object> current = new ArrayList<>(bucketItems);
         long iterations = currentIterations;
@@ -111,9 +138,16 @@ public class RadixSortStrategy implements SortStrategy {
                 buckets.add(new ArrayList<>());
             }
 
-            for (Object element : current) {
+            for (int i = 0; i < current.size(); i++) {
+                Object element = current.get(i);
                 if (config.hasIterationLimit() && iterations >= config.getMaxIterations()) {
-                    return new RadixPassResult(current, iterations, true);
+                    // Łączymy już wrzucone do kubełków elementy + resztę bieżącego przebiegu
+                    List<Object> partial = new ArrayList<>(current.size());
+                    for (List<Object> bucket : buckets) {
+                        partial.addAll(bucket);
+                    }
+                    partial.addAll(current.subList(i, current.size()));
+                    return new RadixPassResult(partial, iterations, true);
                 }
                 iterations++;
 
@@ -132,13 +166,41 @@ public class RadixSortStrategy implements SortStrategy {
         return new RadixPassResult(current, iterations, false);
     }
 
-    private long toLongKey(Object value) {
-        if (value instanceof Number) {
-            return ((Number) value).longValue();
+    private boolean isSupportedInteger(Object value) {
+        if (value == null) {
+            return false;
         }
-        throw new IllegalArgumentException(
-                "Radix sort requires numeric (integer) values, got: "
-                        + (value != null ? value.getClass().getSimpleName() : "null"));
+        if (value instanceof Byte
+                || value instanceof Short
+                || value instanceof Integer
+                || value instanceof Long
+                || value instanceof BigInteger) {
+            return true;
+        }
+        if (value instanceof BigDecimal) {
+            try {
+                ((BigDecimal) value).longValueExact();
+                return true;
+            } catch (ArithmeticException ex) {
+                return false;
+            }
+        }
+        return false;
+    }
+
+    private long toLongKey(Object value) {
+        if (!isSupportedInteger(value)) {
+            String typeName = (value != null) ? value.getClass().getSimpleName() : "null";
+            throw new InvalidSortRequestException(
+                    "Radix sort supports only integer values, got: " + typeName);
+        }
+        if (value instanceof BigDecimal) {
+            return ((BigDecimal) value).longValueExact();
+        }
+        if (value instanceof BigInteger) {
+            return ((BigInteger) value).longValueExact();
+        }
+        return ((Number) value).longValue();
     }
 
     private static final class RadixPassResult {
