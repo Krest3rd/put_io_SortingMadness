@@ -26,7 +26,9 @@ public final class SortConfig {
             @JsonProperty("maxIterations") Integer maxIterations) {
         this.order = order != null ? order : SortOrder.ASC;
         this.property = property;
-        this.maxIterations = maxIterations != null && maxIterations <= 0 ? maxIterations : Integer.MAX_VALUE;
+        this.maxIterations = (maxIterations != null && maxIterations > 0)
+                ? maxIterations
+                : Integer.MAX_VALUE;
     }
 
     public SortOrder getOrder() {
