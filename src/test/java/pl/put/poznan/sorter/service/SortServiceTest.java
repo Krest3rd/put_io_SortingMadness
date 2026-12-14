@@ -10,6 +10,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -19,6 +20,7 @@ import pl.put.poznan.sorter.dto.SortRequest;
 import pl.put.poznan.sorter.dto.SortResponse;
 import pl.put.poznan.sorter.exception.InvalidSortRequestException;
 import pl.put.poznan.sorter.strategy.SortStrategy;
+import pl.put.poznan.sorter.strategy.factory.AlgorithmSelector;
 import pl.put.poznan.sorter.strategy.factory.SortFactory;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -30,6 +32,9 @@ class SortServiceTest {
 
     @Mock
     private SortFactory sortFactory;
+
+    @Mock
+    private AlgorithmSelector algorithmSelector;
 
     @InjectMocks
     private SortService sortService;
@@ -73,7 +78,36 @@ class SortServiceTest {
         assertEquals(1, response.getResults().size());
         verify(sortFactory, times(1)).getStrategy(algorithmName);
         verify(sortFactory, never()).getAllStrategies();
+        verifyNoInteractions(algorithmSelector);
         verify(strategy, times(1)).sort(inputData, config);
+    }
+
+    @ParameterizedTest(name = "algorithmName = ''{0}''")
+    @ValueSource(strings = {"AUTO", "auto", "Auto"})
+    @DisplayName("Powinien użyć AlgorithmSelector gdy algorithmName = 'AUTO' (case-insensitive)")
+    void shouldUseAlgorithmSelectorWhenAlgorithmNameIsAuto(String algorithmName) {
+        List<Object> data = List.of(5, 1, 4, 2, 3);
+        List<Object> sorted = List.of(1, 2, 3, 4, 5);
+        SortRequest request = mock(SortRequest.class);
+        SortConfig config = new SortConfig(null, null, null);
+        SortStrategy selectedStrategy = mock(SortStrategy.class);
+        SortExecutionResult executionResult = new SortExecutionResult(sorted, 9L, false);
+
+        when(request.getAlgorithmName()).thenReturn(algorithmName);
+        when(request.getData()).thenReturn(data);
+        when(request.getOptions()).thenReturn(config);
+
+        when(algorithmSelector.selectOptimalStrategy(data, config)).thenReturn(selectedStrategy);
+        when(selectedStrategy.getName()).thenReturn("insertion");
+        when(selectedStrategy.sort(data, config)).thenReturn(executionResult);
+
+        SortResponse response = sortService.sort(request);
+
+        assertNotNull(response);
+        assertEquals(1, response.getResults().size());
+        verify(algorithmSelector, times(1)).selectOptimalStrategy(data, config);
+        verify(selectedStrategy, times(1)).sort(data, config);
+        verifyNoInteractions(sortFactory);
     }
 
     @Test
@@ -105,6 +139,7 @@ class SortServiceTest {
         assertEquals(2, response.getResults().size());
         verify(sortFactory, times(1)).getAllStrategies();
         verify(sortFactory, never()).getStrategy(anyString());
+        verifyNoInteractions(algorithmSelector);
         verify(strategy1, times(1)).sort(data, config);
         verify(strategy2, times(1)).sort(data, config);
     }
@@ -118,5 +153,6 @@ class SortServiceTest {
                 .thenThrow(new InvalidSortRequestException("Unsupported sorting algorithm: invalid"));
 
         assertThrows(InvalidSortRequestException.class, () -> sortService.sort(request));
+        verifyNoInteractions(algorithmSelector);
     }
 }
