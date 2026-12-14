@@ -11,7 +11,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 
 class SortStrategyContractTest {
-    
+
     private final SortStrategy dummyStrategy = new SortStrategy() {
         @Override
         public String getName() {
