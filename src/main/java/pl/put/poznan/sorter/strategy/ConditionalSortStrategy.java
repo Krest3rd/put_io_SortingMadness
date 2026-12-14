@@ -13,4 +13,12 @@ public interface ConditionalSortStrategy extends SortStrategy {
     default boolean canSort(List<Object> items, SortConfig config) {
         return true;
     }
+
+    /**
+     * Zwracap powód pominięcia algorytmu sortowania
+     * 
+     */
+    default String getReason() {
+        return "";
+    }
 }

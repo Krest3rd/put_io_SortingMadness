@@ -5,7 +5,6 @@ import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Set;
 import org.springframework.stereotype.Component;
 import pl.put.poznan.sorter.dto.SortConfig;
 import pl.put.poznan.sorter.dto.SortExecutionResult;
@@ -37,6 +36,11 @@ public class RadixSortStrategy implements ConditionalSortStrategy {
             }
         }
         return true;
+    }
+
+    @Override
+    public String getReason() {
+        return "Algorithm only works on values that are whole numbers (ie. 1, 10, 11.0)";
     }
 
     @Override
@@ -185,6 +189,18 @@ public class RadixSortStrategy implements ConditionalSortStrategy {
                 return false;
             }
         }
+        if (value instanceof Double || value instanceof Float) {
+            double d = ((Number) value).doubleValue();
+            if (!Double.isFinite(d)) {
+                return false;
+            }
+            try {
+                BigDecimal.valueOf(d).longValueExact();
+                return true;
+            } catch (ArithmeticException ex) {
+                return false;
+            }
+        }
         return false;
     }
 
@@ -199,6 +215,9 @@ public class RadixSortStrategy implements ConditionalSortStrategy {
         }
         if (value instanceof BigInteger) {
             return ((BigInteger) value).longValueExact();
+        }
+        if (value instanceof Double || value instanceof Float) {
+            return BigDecimal.valueOf(((Number) value).doubleValue()).longValueExact();
         }
         return ((Number) value).longValue();
     }
