@@ -25,7 +25,7 @@ public class RadixSortStrategy implements ConditionalSortStrategy {
      */
     @Override
     public boolean canSort(List<Object> items, SortConfig config) {
-        String property = config.getProperty();
+        String property = resolveConfig(config).getProperty();
         if (items == null || items.isEmpty()) {
             return true;
         }
