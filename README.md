@@ -34,5 +34,9 @@ To override the port or pass a Spring profile:
 mvn spring-boot:run -Dspring-boot.run.arguments="--server.port=8081"
 ```
 
+## UML Class Diagram
+
+- Diagram source code (Mermaid): [Mermaid.md](docs/Mermaid.md)
+- Exported diagram image: ![UML Class Diagram](docs/UML.jpg)
 
 See [the Postman collection](docs/postman/put_io_SortingMaddness.postman_collection.json) for example `POST /sort` requests and responses (requires [Postman](https://learning.postman.com/docs/getting-started/installation/install-app)).
