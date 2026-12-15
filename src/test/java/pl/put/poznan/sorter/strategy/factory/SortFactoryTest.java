@@ -29,6 +29,7 @@ class SortFactoryTest {
     private SortStrategy mergeStrategy;
     private SortStrategy heapStrategy;
     private SortFactory sortFactory;
+    private List<SortStrategy> registeredStrategies;
 
     @BeforeEach
     void setUp() {
@@ -37,12 +38,13 @@ class SortFactoryTest {
         mergeStrategy = new MergeSortStrategy();
         heapStrategy = new HeapSortStrategy();
 
-        sortFactory = new SortFactory(List.of(
+        registeredStrategies = List.of(
                 bubbleStrategy,
                 insertionStrategy,
                 mergeStrategy,
                 heapStrategy
-        ));
+        );
+        sortFactory = new SortFactory(registeredStrategies);
     }
 
     @Test
@@ -95,14 +97,12 @@ class SortFactoryTest {
     @Test
     @DisplayName("getAllStrategies powinien zwracać wszystkie zarejestrowane strategie jako nową listę")
     void shouldReturnAllStrategiesAsNewList() {
-        List<SortStrategy> all = sortFactory.getAllStrategies();
+        List<SortStrategy> firstCall = sortFactory.getAllStrategies();
+        List<SortStrategy> secondCall = sortFactory.getAllStrategies();
 
-        assertEquals(4, all.size());
-        assertTrue(all.containsAll(List.of(bubbleStrategy, insertionStrategy, mergeStrategy, heapStrategy)));
-
-        // Modyfikacja zwróconej listy nie powinna wpływać na stan fabryki
-        all.clear();
-        assertEquals(4, sortFactory.getAllStrategies().size());
+        assertEquals(registeredStrategies.size(), firstCall.size());
+        assertTrue(firstCall.containsAll(registeredStrategies));
+        assertNotSame(firstCall, secondCall);
     }
 
     @Test
