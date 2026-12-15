@@ -123,7 +123,6 @@ class SortingMadnessControllerIntegrationTest {
 
         mockMvc.perform(post("/sort")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBody))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.results[0].algorithm", is("bubble")))
