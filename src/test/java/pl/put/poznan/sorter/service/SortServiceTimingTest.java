@@ -3,6 +3,7 @@ package pl.put.poznan.sorter.service;
 import org.junit.jupiter.api.Test;
 import pl.put.poznan.sorter.dto.*;
 import pl.put.poznan.sorter.strategy.SortStrategy;
+import pl.put.poznan.sorter.strategy.factory.AlgorithmSelector;
 import pl.put.poznan.sorter.strategy.factory.SortFactory;
 
 import java.util.List;
@@ -31,7 +32,8 @@ class SortServiceTimingTest {
         };
 
         SortFactory factory = new SortFactory(List.of(slowStrategy));
-        SortService sortService = new SortService(factory);
+        AlgorithmSelector selector = new AlgorithmSelector(factory);
+        SortService sortService = new SortService(factory, selector);
 
         SortRequest request = new SortRequest();
         request.setAlgorithmName("slow-test");
