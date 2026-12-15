@@ -1,13 +1,12 @@
 package pl.put.poznan.sorter.strategy;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import pl.put.poznan.sorter.app.SortingMadnessApplication;
 import pl.put.poznan.sorter.dto.SortConfig;
 import pl.put.poznan.sorter.dto.SortExecutionResult;
-import pl.put.poznan.sorter.strategy.impl.BubbleSortStrategy;
-import pl.put.poznan.sorter.strategy.impl.HeapSortStrategy;
-import pl.put.poznan.sorter.strategy.impl.InsertionSortStrategy;
-import pl.put.poznan.sorter.strategy.impl.MergeSortStrategy;
-import pl.put.poznan.sorter.strategy.impl.QuickSortStrategy;
+import pl.put.poznan.sorter.strategy.factory.SortFactory;
 
 import java.util.Arrays;
 import java.util.List;
@@ -15,24 +14,18 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+@SpringBootTest(classes = SortingMadnessApplication.class)
 class SortDirectionTest {
 
-    private List<SortStrategy> allComparativeStrategies() {
-        return List.of(
-                new BubbleSortStrategy(),
-                new HeapSortStrategy(),
-                new InsertionSortStrategy(),
-                new MergeSortStrategy(),
-                new QuickSortStrategy()
-        );
-    }
+    @Autowired
+    private SortFactory factory;
 
     @Test
     void shouldSortNumbersAscending() {
         List<Object> input = List.of(5, -2, 10, 0, 3, 5);
         SortConfig config = new SortConfig(SortConfig.SortOrder.ASC, null, null);
 
-        for (SortStrategy strategy : allComparativeStrategies()) {
+        for (SortStrategy strategy : factory.getAllStrategies()) {
             SortExecutionResult result = strategy.sort(input, config);
             assertEquals(List.of(-2, 0, 3, 5, 5, 10), result.getSortedItems(),
                     "Algorytm " + strategy.getName() + " powinien sortować liczby rosnąco (ASC)");
@@ -44,7 +37,7 @@ class SortDirectionTest {
         List<Object> input = List.of(5, -2, 10, 0, 3, 5);
         SortConfig config = new SortConfig(SortConfig.SortOrder.DESC, null, null);
 
-        for (SortStrategy strategy : allComparativeStrategies()) {
+        for (SortStrategy strategy : factory.getAllStrategies()) {
             SortExecutionResult result = strategy.sort(input, config);
             assertEquals(List.of(10, 5, 5, 3, 0, -2), result.getSortedItems(),
                     "Algorytm " + strategy.getName() + " powinien sortować liczby malejąco (DESC)");
@@ -55,7 +48,7 @@ class SortDirectionTest {
     void shouldSortStringsAscendingAndDescending() {
         List<Object> input = List.of("zebra", "alfa", "kot", "burak");
 
-        for (SortStrategy strategy : allComparativeStrategies()) {
+        for (SortStrategy strategy : factory.getAllStrategies()) {
             SortExecutionResult ascResult = strategy.sort(
                     input, new SortConfig(SortConfig.SortOrder.ASC, null, null));
             SortExecutionResult descResult = strategy.sort(
@@ -76,7 +69,7 @@ class SortDirectionTest {
         List<Object> input = List.of(a, b, c);
         SortConfig config = new SortConfig(SortConfig.SortOrder.DESC, "score", null);
 
-        for (SortStrategy strategy : allComparativeStrategies()) {
+        for (SortStrategy strategy : factory.getAllStrategies()) {
             SortExecutionResult result = strategy.sort(input, config);
             assertEquals(List.of(b, c, a), result.getSortedItems(),
                     "Algorytm " + strategy.getName() + " powinien sortować obiekty po polu malejąco (DESC)");
@@ -87,7 +80,7 @@ class SortDirectionTest {
     void shouldPlaceNullsConsistentlyInAscAndDesc() {
         List<Object> input = Arrays.asList(3, null, 1, 2);
 
-        for (SortStrategy strategy : allComparativeStrategies()) {
+        for (SortStrategy strategy : factory.getAllStrategies()) {
             SortExecutionResult ascResult = strategy.sort(
                     input, new SortConfig(SortConfig.SortOrder.ASC, null, null));
             SortExecutionResult descResult = strategy.sort(
