@@ -17,11 +17,13 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.startsWith;
+import static org.hamcrest.Matchers.everyItem;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 
 @SpringBootTest(classes = SortingMadnessApplication.class)
 @AutoConfigureMockMvc
@@ -121,6 +123,7 @@ class SortingMadnessControllerIntegrationTest {
 
         mockMvc.perform(post("/sort")
                         .contentType(MediaType.APPLICATION_JSON)
+                        .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBody))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.results[0].algorithm", is("bubble")))
@@ -160,7 +163,7 @@ class SortingMadnessControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.results", hasSize(greaterThanOrEqualTo(5))))
                 .andExpect(jsonPath("$.results[*].algorithm", hasItems("bubble", "insertion", "merge", "heap", "quick")))
-                .andExpect(jsonPath("$.results[0].sorted_data", contains(1, 2, 3, 5)));
+                .andExpect(jsonPath("$.results[*].sorted_data", everyItem(contains(1, 2, 3, 5))));
     }
 
     @Test
