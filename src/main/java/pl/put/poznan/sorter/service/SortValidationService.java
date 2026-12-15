@@ -38,10 +38,6 @@ public class SortValidationService {
     }
 
     private void validateAlgorithm(String algorithm) {
-        if ("auto".equalsIgnoreCase(algorithm)) {
-            throw new UnsupportedOperationException("Not implemented yet. algorithmName: auto");
-        }
-
         if ("all".equalsIgnoreCase(algorithm) || "auto".equalsIgnoreCase(algorithm)) {
             return;
         }
