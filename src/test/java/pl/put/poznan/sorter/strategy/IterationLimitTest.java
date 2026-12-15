@@ -1,13 +1,12 @@
 package pl.put.poznan.sorter.strategy;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import pl.put.poznan.sorter.app.SortingMadnessApplication;
 import pl.put.poznan.sorter.dto.SortConfig;
 import pl.put.poznan.sorter.dto.SortExecutionResult;
-import pl.put.poznan.sorter.strategy.impl.BubbleSortStrategy;
-import pl.put.poznan.sorter.strategy.impl.HeapSortStrategy;
-import pl.put.poznan.sorter.strategy.impl.InsertionSortStrategy;
-import pl.put.poznan.sorter.strategy.impl.MergeSortStrategy;
-import pl.put.poznan.sorter.strategy.impl.QuickSortStrategy;
+import pl.put.poznan.sorter.strategy.factory.SortFactory;
 
 import java.util.HashSet;
 import java.util.List;
@@ -16,24 +15,18 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@SpringBootTest(classes = SortingMadnessApplication.class)
 class IterationLimitTest {
 
-    private List<SortStrategy> allComparativeStrategies() {
-        return List.of(
-                new BubbleSortStrategy(),
-                new HeapSortStrategy(),
-                new InsertionSortStrategy(),
-                new MergeSortStrategy(),
-                new QuickSortStrategy()
-        );
-    }
+    @Autowired
+    private SortFactory factory;
 
     @Test
     void shouldStopAtMaxIterationsAndReturnPartialResult() {
         List<Object> input = List.of(9, 4, 7, 1, 8, 2, 6, 3, 5, 0);
         SortConfig config = new SortConfig(SortConfig.SortOrder.ASC, null, 3);
 
-        for (SortStrategy strategy : allComparativeStrategies()) {
+        for (SortStrategy strategy : factory.getAllStrategies()) {
             SortExecutionResult result = strategy.sort(input, config);
 
             assertTrue(result.isLimitReached(),
@@ -52,7 +45,7 @@ class IterationLimitTest {
         List<Object> input = List.of(5, 3, 1, 4, 2);
         SortConfig config = new SortConfig(SortConfig.SortOrder.ASC, null, 1);
 
-        for (SortStrategy strategy : allComparativeStrategies()) {
+        for (SortStrategy strategy : factory.getAllStrategies()) {
             SortExecutionResult result = strategy.sort(input, config);
 
             assertTrue(result.isLimitReached(),
@@ -68,7 +61,7 @@ class IterationLimitTest {
         List<Object> input = List.of(5, 2, 4, 1, 3);
         SortConfig config = new SortConfig(SortConfig.SortOrder.ASC, null, 1000);
 
-        for (SortStrategy strategy : allComparativeStrategies()) {
+        for (SortStrategy strategy : factory.getAllStrategies()) {
             SortExecutionResult result = strategy.sort(input, config);
 
             assertFalse(result.isLimitReached(),
