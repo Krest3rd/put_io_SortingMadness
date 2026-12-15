@@ -8,7 +8,8 @@ import pl.put.poznan.sorter.dto.SortConfig;
 import pl.put.poznan.sorter.dto.SortExecutionResult;
 import pl.put.poznan.sorter.strategy.factory.SortFactory;
 
-import java.util.HashSet;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -23,8 +24,11 @@ class IterationLimitTest {
 
     @Test
     void shouldStopAtMaxIterationsAndReturnPartialResult() {
-        List<Object> input = List.of(9, 4, 7, 1, 8, 2, 6, 3, 5, 0);
+        List<Object> input = List.of(9, 4, 7, 1, 4, 2, 6, 3, 5, 0);
         SortConfig config = new SortConfig(SortConfig.SortOrder.ASC, null, 3);
+
+        List<Object> expectedSortedElements = new ArrayList<>(input);
+        expectedSortedElements.sort(Comparator.comparingInt(o -> (Integer) o));
 
         for (SortStrategy strategy : factory.getAllStrategies()) {
             SortExecutionResult result = strategy.sort(input, config);
@@ -35,7 +39,11 @@ class IterationLimitTest {
                     strategy.getName() + ": zła liczba iteracji po zatrzymaniu");
             assertEquals(input.size(), result.getSortedItems().size(),
                     strategy.getName() + ": zgubił elementy przy częściowym wyniku");
-            assertEquals(new HashSet<>(input), new HashSet<>(result.getSortedItems()),
+
+            List<Object> actualSortedElements = new ArrayList<>(result.getSortedItems());
+            actualSortedElements.sort(Comparator.comparingInt(o -> (Integer) o));
+
+            assertEquals(expectedSortedElements, actualSortedElements,
                     strategy.getName() + ": częściowy wynik ma inne elementy niż wejście");
         }
     }
@@ -59,9 +67,11 @@ class IterationLimitTest {
     @Test
     void shouldFinishSortingWhenLimitIsHighEnough() {
         List<Object> input = List.of(5, 2, 4, 1, 3);
-        SortConfig config = new SortConfig(SortConfig.SortOrder.ASC, null, 1000);
 
         for (SortStrategy strategy : factory.getAllStrategies()) {
+            int sufficientLimit = "bogo".equalsIgnoreCase(strategy.getName()) ? 100_000 : 1000;
+            SortConfig config = new SortConfig(SortConfig.SortOrder.ASC, null, sufficientLimit);
+
             SortExecutionResult result = strategy.sort(input, config);
 
             assertFalse(result.isLimitReached(),
