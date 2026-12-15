@@ -13,7 +13,7 @@
 
     <groupId>pl.put.poznan</groupId>
     <artifactId>io-project-sorting-madness</artifactId>
-    <version>0.1</version>
+    <version>1.0.0</version>
     <name>Sorting Tool API</name>
     <description>REST API for sorting data using Strategy Pattern</description>
 

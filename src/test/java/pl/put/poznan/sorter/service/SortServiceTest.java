@@ -46,9 +46,7 @@ class SortServiceTest {
                 Arguments.of("Napisy (String)", "insertion", List.of("zebra", "alfa", "beta")),
                 Arguments.of("Obiekty JSON (Map)", "heap", List.of(
                         Map.of("id", 2, "name", "Jan"),
-                        Map.of("id", 1, "name", "Anna")
-                ))
-        );
+                        Map.of("id", 1, "name", "Anna"))));
     }
 
     @ParameterizedTest(name = "{0} -> algorytm: {1}")
@@ -57,14 +55,14 @@ class SortServiceTest {
     void shouldSelectAndExecuteRequestedAlgorithmForDifferentDataTypes(
             String caseName,
             String algorithmName,
-            List<Object> inputData
-    ) {
+            List<Object> inputData) {
         SortRequest request = mock(SortRequest.class);
         SortConfig config = new SortConfig(null, null, null);
         SortStrategy strategy = mock(SortStrategy.class);
         SortExecutionResult executionResult = new SortExecutionResult(inputData, 4L, false);
 
-        when(request.getAlgorithmName()).thenReturn(algorithmName);
+        when(request.getSpecialMode()).thenReturn(null);
+        when(request.getAlgorithms()).thenReturn(List.of(algorithmName));
         when(request.getData()).thenReturn(inputData);
         when(request.getOptions()).thenReturn(config);
 
@@ -82,10 +80,44 @@ class SortServiceTest {
         verify(strategy, times(1)).sort(inputData, config);
     }
 
-    @ParameterizedTest(name = "algorithmName = ''{0}''")
-    @ValueSource(strings = {"AUTO", "auto", "Auto"})
-    @DisplayName("Powinien użyć AlgorithmSelector gdy algorithmName = 'AUTO' (case-insensitive)")
-    void shouldUseAlgorithmSelectorWhenAlgorithmNameIsAuto(String algorithmName) {
+    @Test
+    @DisplayName("Powinien uruchomić wiele algorytmów w kolejności z listy algorithms")
+    void shouldExecuteMultipleAlgorithmsInOrder() {
+        List<Object> data = List.of(4, 1, 3, 2);
+        List<Object> sorted = List.of(1, 2, 3, 4);
+        SortRequest request = mock(SortRequest.class);
+        SortConfig config = new SortConfig(null, null, null);
+
+        SortStrategy quickStrategy = mock(SortStrategy.class);
+        SortStrategy heapStrategy = mock(SortStrategy.class);
+        SortExecutionResult quickResult = new SortExecutionResult(sorted, 6L, false);
+        SortExecutionResult heapResult = new SortExecutionResult(sorted, 8L, false);
+
+        when(request.getSpecialMode()).thenReturn(null);
+        when(request.getAlgorithms()).thenReturn(List.of("quick", "heap"));
+        when(request.getData()).thenReturn(data);
+        when(request.getOptions()).thenReturn(config);
+
+        when(sortFactory.getStrategy("quick")).thenReturn(quickStrategy);
+        when(sortFactory.getStrategy("heap")).thenReturn(heapStrategy);
+        when(quickStrategy.getName()).thenReturn("quick");
+        when(heapStrategy.getName()).thenReturn("heap");
+        when(quickStrategy.sort(data, config)).thenReturn(quickResult);
+        when(heapStrategy.sort(data, config)).thenReturn(heapResult);
+
+        SortResponse response = sortService.sort(request);
+
+        assertNotNull(response);
+        assertEquals(2, response.getResults().size());
+        assertEquals("quick", response.getResults().get(0).getAlgorithm());
+        assertEquals("heap", response.getResults().get(1).getAlgorithm());
+        verifyNoInteractions(algorithmSelector);
+    }
+
+    @ParameterizedTest(name = "specialMode = ''{0}''")
+    @ValueSource(strings = { "AUTO", "auto", "Auto" })
+    @DisplayName("Powinien użyć AlgorithmSelector gdy specialMode = 'AUTO' (case-insensitive)")
+    void shouldUseAlgorithmSelectorWhenSpecialModeIsAuto(String specialMode) {
         List<Object> data = List.of(5, 1, 4, 2, 3);
         List<Object> sorted = List.of(1, 2, 3, 4, 5);
         SortRequest request = mock(SortRequest.class);
@@ -93,7 +125,8 @@ class SortServiceTest {
         SortStrategy selectedStrategy = mock(SortStrategy.class);
         SortExecutionResult executionResult = new SortExecutionResult(sorted, 9L, false);
 
-        when(request.getAlgorithmName()).thenReturn(algorithmName);
+        when(request.getSpecialMode()).thenReturn(specialMode);
+        when(request.getAlgorithms()).thenReturn(null);
         when(request.getData()).thenReturn(data);
         when(request.getOptions()).thenReturn(config);
 
@@ -111,8 +144,8 @@ class SortServiceTest {
     }
 
     @Test
-    @DisplayName("Powinien pobrać i uruchomić wszystkie strategie gdy algorithmName = 'all'")
-    void shouldExecuteAllStrategiesWhenAlgorithmNameIsAll() {
+    @DisplayName("Powinien pobrać i uruchomić wszystkie strategie gdy specialMode = 'all'")
+    void shouldExecuteAllStrategiesWhenSpecialModeIsAll() {
         List<Object> data = List.of(9, 2, 7, 1);
         List<Object> sorted = List.of(1, 2, 7, 9);
         SortRequest request = mock(SortRequest.class);
@@ -123,7 +156,8 @@ class SortServiceTest {
         SortExecutionResult result1 = new SortExecutionResult(sorted, 5L, false);
         SortExecutionResult result2 = new SortExecutionResult(sorted, 3L, false);
 
-        when(request.getAlgorithmName()).thenReturn("all");
+        when(request.getSpecialMode()).thenReturn("all");
+        when(request.getAlgorithms()).thenReturn(null);
         when(request.getData()).thenReturn(data);
         when(request.getOptions()).thenReturn(config);
 
@@ -148,11 +182,34 @@ class SortServiceTest {
     @DisplayName("Powinien przekazać wyjątek z fabryki przy niepoprawnej nazwie algorytmu")
     void shouldPropagateExceptionWhenAlgorithmNotFound() {
         SortRequest request = mock(SortRequest.class);
-        when(request.getAlgorithmName()).thenReturn("invalid");
+        when(request.getSpecialMode()).thenReturn(null);
+        when(request.getAlgorithms()).thenReturn(List.of("invalid"));
         when(sortFactory.getStrategy("invalid"))
                 .thenThrow(new InvalidSortRequestException("Unsupported sorting algorithm: invalid"));
 
         assertThrows(InvalidSortRequestException.class, () -> sortService.sort(request));
         verifyNoInteractions(algorithmSelector);
+    }
+
+    @Test
+    @DisplayName("Powinien rzucić wyjątek gdy podano jednocześnie specialMode oraz algorithms")
+    void shouldThrowExceptionWhenBothSpecialModeAndAlgorithmsProvided() {
+        SortRequest request = mock(SortRequest.class);
+        when(request.getSpecialMode()).thenReturn("auto");
+        when(request.getAlgorithms()).thenReturn(List.of("quick"));
+
+        assertThrows(InvalidSortRequestException.class, () -> sortService.sort(request));
+        verifyNoInteractions(sortFactory, algorithmSelector);
+    }
+
+    @Test
+    @DisplayName("Powinien rzucić wyjątek gdy nie podano ani specialMode ani algorithms")
+    void shouldThrowExceptionWhenNeitherSpecialModeNorAlgorithmsProvided() {
+        SortRequest request = mock(SortRequest.class);
+        when(request.getSpecialMode()).thenReturn(null);
+        when(request.getAlgorithms()).thenReturn(null);
+
+        assertThrows(InvalidSortRequestException.class, () -> sortService.sort(request));
+        verifyNoInteractions(sortFactory, algorithmSelector);
     }
 }

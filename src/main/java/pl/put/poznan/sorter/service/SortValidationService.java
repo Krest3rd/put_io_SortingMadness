@@ -9,16 +9,34 @@ import pl.put.poznan.sorter.dto.SortRequest;
 import pl.put.poznan.sorter.exception.InvalidSortRequestException;
 import pl.put.poznan.sorter.strategy.factory.SortFactory;
 
+/**
+ * Validates incoming {@link SortRequest} payloads, enforcing XOR algorithm
+ * selection,
+ * valid algorithm names or special modes, non-empty data, and scalar/property
+ * type consistency.
+ */
 @Service
 public class SortValidationService {
 
     private final SortFactory sortFactory;
 
+    /**
+     * Creates a {@code SortValidationService} backed by the given
+     * {@link SortFactory}.
+     *
+     * @param sortFactory factory used to verify that requested algorithm names
+     *                    exist
+     */
     @Autowired
     public SortValidationService(SortFactory sortFactory) {
         this.sortFactory = sortFactory;
     }
 
+    /**
+     * Validates a {@link SortRequest} before sorting execution.
+     *
+     * @param request sort request to validate
+     */
     public void validate(SortRequest request) {
         if (request == null) {
             throw new InvalidSortRequestException("Sort request must not be null.");
@@ -29,7 +47,7 @@ public class SortValidationService {
             throw new InvalidSortRequestException("Data list must not be null or empty.");
         }
 
-        validateAlgorithm(request.getAlgorithmName());
+        validateAlgorithmSelection(request);
 
         SortConfig options = request.getOptions();
         if (options != null) {
@@ -37,12 +55,36 @@ public class SortValidationService {
         }
     }
 
-    private void validateAlgorithm(String algorithm) {
-        if ("all".equalsIgnoreCase(algorithm) || "auto".equalsIgnoreCase(algorithm)) {
+    private void validateAlgorithmSelection(SortRequest request) {
+        String specialMode = request.getSpecialMode();
+        List<String> algorithms = request.getAlgorithms();
+
+        boolean hasSpecialMode = specialMode != null && !specialMode.isBlank();
+        boolean hasAlgorithms = algorithms != null && !algorithms.isEmpty();
+
+        if (algorithms != null && algorithms.isEmpty()) {
+            throw new InvalidSortRequestException("'algorithms' list must not be empty.");
+        }
+
+        if (hasSpecialMode == hasAlgorithms) {
+            throw new InvalidSortRequestException(
+                    "Provide either 'specialMode' ('all' or 'auto') or 'algorithms', but not both.");
+        }
+
+        if (hasSpecialMode) {
+            if (!"all".equalsIgnoreCase(specialMode) && !"auto".equalsIgnoreCase(specialMode)) {
+                throw new InvalidSortRequestException(
+                        "Unsupported specialMode '" + specialMode + "'. Expected 'all' or 'auto'.");
+            }
             return;
         }
 
-        sortFactory.getStrategy(algorithm);
+        for (String name : algorithms) {
+            if (name == null || name.isBlank()) {
+                throw new InvalidSortRequestException("Algorithm name in 'algorithms' must not be blank.");
+            }
+            sortFactory.getStrategy(name);
+        }
     }
 
     private void validateDataConsistency(List<Object> data, String property) {
@@ -86,7 +128,8 @@ public class SortValidationService {
 
         Class<?> expectedType = first.getClass();
         if (!isScalar(first)) {
-            throw new InvalidSortRequestException("Data elements must be scalar values when 'property' is not specified.");
+            throw new InvalidSortRequestException(
+                    "Data elements must be scalar values when 'property' is not specified.");
         }
 
         for (Object item : data) {
@@ -107,7 +150,7 @@ public class SortValidationService {
         if (expected.equals(actual)) {
             return true;
         }
-        // Pozwól na porównywanie różnych typów liczbowych (np. Integer i Double)
+        // Allow comparing different numeric types (e.g., Integer and Double)
         return Number.class.isAssignableFrom(expected) && Number.class.isAssignableFrom(actual);
     }
 }
