@@ -37,6 +37,6 @@ mvn spring-boot:run -Dspring-boot.run.arguments="--server.port=8081"
 ## UML Class Diagram
 
 - Diagram source code (Mermaid): [Mermaid.md](docs/uml/Mermaid.md)
-- Exported diagram image: ![UML Class Diagram](docs/uml/UML.jpg)
+- Exported diagram image: ![UML Class Diagram](docs/uml/UML.png)
 
 See [the Postman collection](docs/postman/put_io_SortingMaddness.postman_collection.json) for example `POST /sort` requests and responses (requires [Postman](https://learning.postman.com/docs/getting-started/installation/install-app)).
